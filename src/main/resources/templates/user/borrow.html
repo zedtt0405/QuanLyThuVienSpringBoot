@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <title>Mượn sách</title>
+    <meta charset="UTF-8">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body>
+
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+    <div class="container-fluid">
+        <a class="navbar-brand d-flex align-items-center gap-2" th:href="@{/home}">
+            <img src="http://elearning.eaut.edu.vn/pluginfile.php/1/theme_klass/logo/1744700070/logo-eaut.png"
+                 alt="Logo EAUT" style="height: 30px;">
+            <span>Thư viện EAUT</span>
+        </a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNav">
+            <ul class="navbar-nav ms-auto">
+                <li class="nav-item">
+                    <a class="nav-link" th:href="@{/borrow}">Mượn sách</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" th:href="@{/return}">Trả Sách</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" th:href="@{/contact}">Liên hệ</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link disabled text-light">Xin chào, <span sec:authentication="name"></span></a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link text-danger" th:href="@{/logout}">Đăng xuất</a>
+                </li>
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<div class="container mt-5">
+    <h2 class="mb-4">🔍 Tìm kiếm sách cần mượn</h2>
+    <form method="get" th:action="@{/borrow}" class="mb-4">
+        <div class="input-group">
+            <input type="text" name="keyword" class="form-control" placeholder="Nhập tên sách hoặc tác giả..." th:value="${keyword}">
+            <button type="submit" class="btn btn-primary">Tìm</button>
+        </div>
+    </form>
+
+    <div th:if="${message != null}" class="alert alert-success" th:text="${message}"></div>
+    <div th:if="${error != null}" class="alert alert-danger" th:text="${error}"></div>
+    <div th:if="${notFound}" class="alert alert-warning">Không tìm thấy sách phù hợp.</div>
+
+    <!-- Bảng sách cần mượn -->
+    <div th:if="${books != null and books.totalElements > 0}">
+        <table class="table table-bordered align-middle">
+            <thead class="table-light">
+                <tr>
+                    <th>Tên sách</th>
+                    <th>Tác giả</th>
+                    <th>Số lượng còn</th>
+                    <th>Số lượng mượn</th>
+                    <th>Số ngày mượn</th>
+                    <th>Thao tác</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr th:each="book : ${books.content}">
+                    <td th:text="${book.title}"></td>
+                    <td th:text="${book.author}"></td>
+                    <td th:text="${book.quantity > 0 ? book.quantity : 'Hết'}"></td>
+                    <td>
+                        <form th:action="@{'/borrow/' + ${book.id}}" method="post" class="d-flex gap-2 align-items-center">
+                            <input type="number" name="amount" min="1" max="1" value="1" class="form-control form-control-sm w-auto" required readonly th:disabled="${book.quantity <= 0}">
+                    </td>
+                    <td>
+                            <input type="number" name="days" min="1" max="30" value="1" class="form-control form-control-sm w-auto" required
+                                   oninput="updateReturnDate(this)" th:disabled="${book.quantity <= 0}">
+                    </td>
+                    <td>
+                            <button type="submit" class="btn btn-success btn-sm" th:disabled="${book.quantity <= 0}">Mượn</button>
+                        </form>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+
+        <!-- Phân trang -->
+        <nav th:if="${books.totalPages > 1}">
+            <ul class="pagination justify-content-center">
+                <li class="page-item" th:classappend="${books.first} ? 'disabled'">
+                    <a class="page-link" th:href="@{/borrow(page=${books.number - 1}, keyword=${keyword})}">Quay Lại</a>
+                </li>
+
+                <li class="page-item" th:each="i : ${#numbers.sequence(0, books.totalPages - 1)}"
+                    th:classappend="${i == books.number} ? 'active'">
+                    <a class="page-link" th:href="@{/borrow(page=${i}, keyword=${keyword})}" th:text="${i + 1}"></a>
+                </li>
+
+                <li class="page-item" th:classappend="${books.last} ? 'disabled'">
+                    <a class="page-link" th:href="@{/borrow(page=${books.number + 1}, keyword=${keyword})}">Trang Tiếp</a>
+                </li>
+            </ul>
+        </nav>
+    </div>
+
+    <!-- Danh sách sách đang mượn -->
+    <div th:if="${borrowedBooks != null and !borrowedBooks.isEmpty()}" class="mt-5">
+        <h4>📚 Danh sách sách bạn đang mượn</h4>
+        <table class="table table-striped">
+            <thead>
+			    <tr>
+			        <th>Tên sách</th>
+			        <th>Ngày mượn (giờ:phút)</th>
+			        <th>Ngày phải trả (giờ:phút)</th>
+			        <th>Số lượng</th>
+			    </tr>
+			</thead>
+			<tbody>
+			    <tr th:each="b : ${borrowedBooks}">
+			        <td th:text="${b.book.title}"></td>
+			        <td th:text="${#temporals.format(b.borrowDate, 'dd/MM/yyyy HH:mm')}"></td>
+			        <td th:text="${#temporals.format(b.dueDate, 'dd/MM/yyyy HH:mm')}"></td>
+			        <td th:text="${b.amount}"></td>
+
+			    </tr>
+			</tbody>
+        </table>
+    </div>
+    
+</div>
+
+<script>
+    function updateReturnDate(inputElement) {
+        const days = parseInt(inputElement.value);
+        if (isNaN(days) || days < 1 || days > 30) return;
+
+        const form = inputElement.closest('form');
+        if (!form) return;
+
+        const actionUrl = form.getAttribute('action');
+        const bookId = actionUrl.split('/').pop();
+
+        const returnDateElem = document.getElementById('return-date-' + bookId);
+        if (!returnDateElem) return;
+
+        const today = new Date();
+        const returnDate = new Date(today);
+        returnDate.setDate(today.getDate() + days);
+
+        const day = String(returnDate.getDate()).padStart(2, '0');
+        const month = String(returnDate.getMonth() + 1).padStart(2, '0');
+        const year = returnDate.getFullYear();
+
+        returnDateElem.textContent = `${day}/${month}/${year}`;
+    }
+
+    document.addEventListener('DOMContentLoaded', function() {
+        const dayInputs = document.querySelectorAll('input[name="days"]');
+        dayInputs.forEach(input => updateReturnDate(input));
+    });
+</script>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+</body>
+</html>

@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Tình trạng sách</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body>
+
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark shadow">
+    <div class="container-fluid">
+        <a class="navbar-brand d-flex align-items-center gap-2" th:href="@{/home}">
+            <img src="http://elearning.eaut.edu.vn/pluginfile.php/1/theme_klass/logo/1744700070/logo-eaut.png"
+                 alt="Logo EAUT" style="height: 30px;">
+            <span>Thư viện EAUT</span>
+        </a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNav">
+            <ul class="navbar-nav ms-auto">
+                <!-- Quản lý sách -->
+                <li class="nav-item dropdown">
+                    <a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown">Quản lý sách</a>
+                    <ul class="dropdown-menu">
+                        <li><a class="dropdown-item" th:href="@{/admin/books/add}">Thêm sách</a></li>
+                        <li><a class="dropdown-item" th:href="@{/admin/books/edit}">Cập nhật sách</a></li>
+                        <li><a class="dropdown-item" th:href="@{/admin/books/delete}">Xóa sách</a></li>
+                    </ul>
+                </li>
+                <!-- Quản lý danh mục sách -->
+                <li class="nav-item dropdown">
+                    <a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown">Quản lý danh mục</a>
+                    <ul class="dropdown-menu">
+                        <li><a class="dropdown-item" th:href="@{/admin/categories/add}">Thêm danh mục</a></li>
+                        <li><a class="dropdown-item" th:href="@{/admin/categories}">Danh sách danh mục</a></li>
+                    </ul>
+                </li>
+                <li class="nav-item"><a class="nav-link" th:href="@{/admin/user}">Quản lý người dùng</a></li>
+                <li class="nav-item"><a class="nav-link" th:href="@{/admin/statistics/status}">Tình trạng sách</a></li>
+                <li class="nav-item"><a class="nav-link" th:href="@{/admin/statistics/report}">Thống kê</a></li>
+                <li class="nav-item"><a class="nav-link disabled text-light">Xin chào, <span sec:authentication="name"></span></a></li>
+                <li class="nav-item"><a class="nav-link text-danger" th:href="@{/logout}">Đăng xuất</a></li>
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<div class="container mt-5">
+
+    <!-- Sách còn lại trong thư viện -->
+    <div class="card mb-5">
+        <div class="card-header bg-info text-white">
+            📚 Sách còn lại trong thư viện
+        </div>
+        <div class="card-body">
+            <p>Tổng số sách có thể cho mượn: <strong th:text="${totalAvailableQuantity}"></strong></p>
+            <table class="table table-bordered">
+                <thead>
+                    <tr>
+                        <th>Tiêu đề</th>
+                        <th>Tác giả</th>
+                        <th>Số lượng còn lại</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="b : ${bookPage.content}">
+                        <td th:text="${b.title}"></td>
+                        <td th:text="${b.author}"></td>
+                        <td th:text="${b.quantity}"></td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <!-- Phân trang -->
+            <nav aria-label="Page navigation example">
+              <ul class="pagination justify-content-center">
+                <li class="page-item" th:classappend="${bookPage.first} ? 'disabled'">
+                  <a class="page-link" th:href="@{/admin/statistics/status(page=${bookPage.number - 1})}" aria-label="Previous">
+                    <span aria-hidden="true">&laquo;</span>
+                  </a>
+                </li>
+                
+                <li class="page-item" th:each="i : ${#numbers.sequence(0, bookPage.totalPages - 1)}" 
+                    th:classappend="${bookPage.number == i} ? 'active'">
+                  <a class="page-link" th:href="@{/admin/statistics/status(page=${i})}" th:text="${i + 1}">1</a>
+                </li>
+                
+                <li class="page-item" th:classappend="${bookPage.last} ? 'disabled'">
+                  <a class="page-link" th:href="@{/admin/statistics/status(page=${bookPage.number + 1})}" aria-label="Next">
+                    <span aria-hidden="true">&raquo;</span>
+                  </a>
+                </li>
+              </ul>
+            </nav>
+        </div>
+    </div>
+
+    <!-- Sách đang được mượn -->
+    <div class="card">
+        <div class="card-header bg-warning text-dark">
+            📖 Sách đang được mượn
+        </div>
+        <div class="card-body">
+            <p>Tổng số lượt sách đang được mượn: <strong th:text="${borrowedBooks.size()}"></strong></p>
+            <table class="table table-striped">
+                <thead>
+                    <tr>
+                        <th>Tiêu đề</th>
+                        <th>Tác giả</th>
+                        <th>Người mượn</th>
+                        <th>Ngày mượn</th>
+                        <th>Số lượng</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="b : ${borrowedBooks}">
+                        <td th:text="${b.book.title}"></td>
+                        <td th:text="${b.book.author}"></td>
+                        <td th:text="${b.user.username}"></td>
+						<td th:text="${#temporals.format(b.borrowDate, 'dd/MM/yyyy HH:mm')}"></td>
+                        <td th:text="${b.amount}"></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

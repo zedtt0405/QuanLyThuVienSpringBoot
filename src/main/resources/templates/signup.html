@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <title>Đăng ký</title>
+    <meta charset="UTF-8">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+    <style>
+        body {
+            background: url('https://xzonedesign.com/wp-content/uploads/2023/12/z4993142943648_3ac435d6e5693d7ec8618d3bb577dbc2.jpg') no-repeat center center fixed;
+            background-size: cover;
+            min-height: 100vh;
+        }
+        .register-container {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+        .register-form {
+            background: rgba(255,255,255,0.21);
+            backdrop-filter: blur(5px);
+            border-radius: 1.5rem;
+            box-shadow: 0 8px 32px 0 rgba(31,38,135,0.19);
+            padding: 2.2rem 2rem 1.6rem 2rem;
+            max-width: 350px;
+            width: 100%;
+            margin: 0 auto;
+        }
+        .register-title {
+            text-align: center;
+            font-size: 1.6rem;
+            font-weight: 600;
+            letter-spacing: 2px;
+            margin-bottom: 1.5rem;
+            color: #1e07ed;
+            text-shadow: 0 2px 8px #fff4;
+        }
+        .input-group {
+            position: relative;
+            margin-bottom: 1.15rem;
+        }
+        .input-group .input-icon {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #4cc3ff;
+            font-size: 1.15rem;
+            z-index: 10;
+        }
+        .form-control {
+            border-radius: 2rem !important;
+            border: none;
+            background: #e6ecf1;
+            padding-left: 2.5rem;
+            font-size: 1.06rem;
+            color: #222;
+            height: 44px;
+        }
+        .form-control:focus {
+            background: #eaf6ff;
+            box-shadow: 0 0 0 2px #8fd0fa77;
+        }
+        .form-control::placeholder {
+            color: #8fc8e9;
+            opacity: 1;
+            font-size: 1.06rem;
+            font-weight: 500;
+        }
+        .btn-register, .btn-signin {
+            background: #4cc3ff;
+            color: #fff;
+            font-weight: bold;
+            border-radius: 2rem;
+            width: 100%;
+            margin-top: .5rem;
+            padding: 0.65rem 0;
+            font-size: 1.09rem;
+            transition: background 0.2s;
+            box-shadow: 0 3px 12px #4cc3ff33;
+            border: none;
+        }
+        .btn-register:hover, .btn-register:focus,
+        .btn-signin:hover, .btn-signin:focus {
+            background: #2188d1;
+            color: #fff;
+        }
+        .register-extra {
+            margin-top: 1.1rem;
+            text-align: center;
+            /* Cho hiệu ứng mờ nền */
+            background: rgba(255,255,255,0.15);
+            backdrop-filter: blur(4px);
+            border-radius: 1.2rem;
+            padding: .5rem 0;
+            font-weight: bold;  /* In đậm */
+        }
+        .register-extra a {
+            color: #4cc3ff !important;
+            font-weight: bold;
+            text-decoration: underline;
+            transition: color 0.15s;
+        }
+        .register-extra a:hover {
+            color: #2188d1 !important;
+        }
+        .alert {
+            margin-top: 1.2rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="register-container">
+        <form class="register-form" th:action="@{/signup}" th:object="${user}" method="post">
+            <div class="register-title">REGISTER</div>
+            <div th:if="${error}" class="alert alert-danger" th:text="${error}"></div>
+            <div class="input-group">
+                <span class="input-icon"><i class="fa fa-user"></i></span>
+                <input type="text" th:field="*{username}" class="form-control" placeholder="Username" required>
+            </div>
+            <div class="input-group">
+                <span class="input-icon"><i class="fa fa-user"></i></span>
+                <input type="text" th:field="*{email}" class="form-control" placeholder="Email" required>
+            </div>
+            <div class="input-group">
+                <span class="input-icon"><i class="fa fa-lock"></i></span>
+                <input type="password" th:field="*{password}" class="form-control" placeholder="Password" required>
+            </div>
+            <button type="submit" class="btn btn-register mt-2">Đăng ký</button>
+            <div class="register-extra mt-3">
+                Bạn đã có tài khoản?
+                <a href="/signin" class="ms-1">Đăng nhập</a>
+            </div>
+        </form>
+    </div>
+</body>
+</html>
+

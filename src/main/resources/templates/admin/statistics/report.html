@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <title>Thống kê & Báo cáo</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body>
+
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark shadow">
+    <div class="container-fluid">
+        <a class="navbar-brand d-flex align-items-center gap-2" th:href="@{/home}">
+            <img src="http://elearning.eaut.edu.vn/pluginfile.php/1/theme_klass/logo/1744700070/logo-eaut.png"
+                 alt="Logo EAUT" style="height: 30px;">
+            <span>Thư viện EAUT</span>
+        </a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNav">
+            <ul class="navbar-nav ms-auto">
+                <!-- Quản lý sách -->
+                <li class="nav-item dropdown">
+                    <a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown">Quản lý sách</a>
+                    <ul class="dropdown-menu">
+                        <li><a class="dropdown-item" th:href="@{/admin/books/add}">Thêm sách</a></li>
+                        <li><a class="dropdown-item" th:href="@{/admin/books/edit}">Cập nhật sách</a></li>
+                        <li><a class="dropdown-item" th:href="@{/admin/books/delete}">Xóa sách</a></li>
+                    </ul>
+                </li>
+                <!-- Quản lý danh mục sách -->
+                <li class="nav-item dropdown">
+                    <a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown">Quản lý danh mục</a>
+                    <ul class="dropdown-menu">
+                        <li><a class="dropdown-item" th:href="@{/admin/categories/add}">Thêm danh mục</a></li>
+                        <li><a class="dropdown-item" th:href="@{/admin/categories}">Danh sách danh mục</a></li>
+                    </ul>
+                </li>
+                <li class="nav-item"><a class="nav-link" th:href="@{/admin/user}">Quản lý người dùng</a></li>
+                <li class="nav-item"><a class="nav-link" th:href="@{/admin/statistics/status}">Tình trạng sách</a></li>
+                <li class="nav-item"><a class="nav-link" th:href="@{/admin/statistics/report}">Thống kê</a></li>
+                <li class="nav-item"><a class="nav-link disabled text-light">Xin chào, <span sec:authentication="name"></span></a></li>
+                <li class="nav-item"><a class="nav-link text-danger" th:href="@{/logout}">Đăng xuất</a></li>
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<!-- Nội dung chính -->
+<div class="container mt-5">
+
+    <!-- Thống kê mượn -->
+    <div class="card mb-4">
+        <div class="card-header bg-primary text-white">
+            📊 Thống kê mượn sách
+        </div>
+        <ul class="list-group list-group-flush">
+            <li class="list-group-item">Sách mượn hôm nay: <strong th:text="${todayCount}"></strong></li>
+            <li class="list-group-item">Sách mượn tuần này: <strong th:text="${weekCount}"></strong></li>
+            <li class="list-group-item">Sách mượn tháng này: <strong th:text="${monthCount}"></strong></li>
+        </ul>
+    </div>
+
+    <!-- Danh sách quá hạn -->
+    <div class="card mb-4">
+        <div class="card-header bg-danger text-white">
+            📚 Danh sách sách trễ hạn
+        </div>
+        <div class="card-body p-0">
+            <table class="table table-bordered mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Tiêu đề</th>
+                        <th>Người mượn</th>
+                        <th>Ngày mượn</th>
+                        <th>Hạn trả</th>
+                        <th>Số ngày trễ</th>
+                        <th>Phạt (VNĐ)</th>
+                        <th>Tình trạng</th> <!-- Cột mới -->
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="b : ${overdueList}">
+                        <td th:text="${b.book.title}"></td>
+                        <td th:text="${b.user.username}"></td>
+                        <td th:text="${#temporals.format(b.borrowDate, 'dd/MM/yyyy HH:mm')}"></td>
+                        <td th:text="${b.dueDate != null ? #temporals.format(b.dueDate, 'dd/MM/yyyy HH:mm') : 'Chưa xác định'}"></td>
+                        <td th:text="${b.overdueDays != null ? b.overdueDays : 0}"></td>
+                        <td th:text="${#numbers.formatDecimal(b.fineAmount, 1, 'COMMA', 2, 'POINT')}"></td>
+                        <td th:text="${b.returnDate == null ? 'Chưa trả' : 'Đã trả'}"></td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(overdueList)}">
+                        <td colspan="7" class="text-center text-muted fw-bold">
+                            Hiện tại không có sinh viên trễ hạn.
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+
+        </div>
+    </div>
+
+    <!-- Sinh viên mượn nhiều -->
+    <div class="card">
+        <div class="card-header bg-success text-white">
+            🏅 Sinh viên mượn nhiều sách nhất
+        </div>
+        <div class="card-body">
+            <p class="fs-5" th:if="${topBorrower != null}">
+                <strong th:text="${topBorrower.username}"></strong> - Tổng số sách đã mượn: <strong th:text="${topBorrower.total}"></strong>
+            </p>
+            <p class="text-muted" th:if="${topBorrower == null}">
+                Không có dữ liệu sinh viên mượn nhiều nhất.
+            </p>
+        </div>
+    </div>
+
+    <!-- Danh sách sinh viên đang mượn sách -->
+    <div class="card mt-4">
+        <div class="card-header bg-info text-white">
+            📋 Danh sách sinh viên đang mượn sách
+        </div>
+        <div class="card-body p-0">
+            <table class="table table-bordered mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Tên tài khoản</th>
+                        <th>Tên sách</th>
+                        <th>Số lượng</th>
+                        <th>Ngày mượn</th>
+                        <th>Hạn trả</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="entry : ${borrowersPage.content}">
+                        <td th:text="${entry.user.username}"></td>
+                        <td th:text="${entry.book.title}"></td>
+                        <td th:text="${entry.amount}"></td>
+                        <td th:text="${#temporals.format(entry.borrowDate, 'dd/MM/yyyy HH:mm')}"></td>
+                        <td th:text="${#temporals.format(entry.dueDate, 'dd/MM/yyyy HH:mm')}"></td>
+                    </tr>
+                    <tr th:if="${borrowersPage.totalElements == 0}">
+                        <td colspan="5" class="text-center text-muted fw-bold">
+                            Hiện tại không có sinh viên nào đang mượn sách.
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        <div class="card-footer" th:if="${borrowersPage.totalElements > 5}">
+            <nav>
+                <ul class="pagination justify-content-center mb-0">
+                    <li class="page-item" th:classappend="${borrowersPage.first} ? 'disabled'">
+                        <a class="page-link" th:href="@{/admin/statistics/report(page=${borrowersPage.number - 1})}">Trước</a>
+                    </li>
+                    <li class="page-item" th:each="pageNum : ${#numbers.sequence(0, borrowersPage.totalPages - 1)}"
+                        th:classappend="${pageNum == borrowersPage.number} ? 'active'">
+                        <a class="page-link" th:href="@{/admin/statistics/report(page=${pageNum})}" th:text="${pageNum + 1}">1</a>
+                    </li>
+                    <li class="page-item" th:classappend="${borrowersPage.last} ? 'disabled'">
+                        <a class="page-link" th:href="@{/admin/statistics/report(page=${borrowersPage.number + 1})}">Tiếp</a>
+                    </li>
+                </ul>
+            </nav>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

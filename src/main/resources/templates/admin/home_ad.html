@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Trang chủ Quản trị</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body {
+            background-color: #f8f9fa;
+        }
+        .card {
+            border-radius: 15px;
+            box-shadow: 0 6px 15px rgba(0,0,0,0.1);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            cursor: pointer;
+        }
+        .card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 12px 25px rgba(0,0,0,0.15);
+        }
+        .book-img {
+            width: 100%;
+            height: 220px;
+            object-fit: cover;
+            border-top-left-radius: 15px;
+            border-top-right-radius: 15px;
+            transition: transform 0.3s ease;
+        }
+        .card:hover .book-img {
+            transform: scale(1.05);
+        }
+        .card-body {
+            padding: 1rem 1.25rem;
+            text-align: center;
+        }
+        .card-title {
+            font-weight: 700;
+            font-size: 1.25rem;
+            color: #343a40;
+            margin-bottom: 0.5rem;
+        }
+        .card-text {
+            font-size: 0.9rem;
+            color: #6c757d;
+            margin-bottom: 1rem;
+        }
+        .btn-outline-primary {
+            font-weight: 600;
+            border-radius: 50px;
+            padding: 0.4rem 1.3rem;
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+        .btn-outline-primary:hover {
+            background-color: #0d6efd;
+            color: white;
+            text-decoration: none;
+        }
+        .pagination > li > a {
+            border-radius: 50%;
+            width: 38px;
+            height: 38px;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-weight: 600;
+        }
+        .pagination > li.active > a {
+            background-color: #0d6efd;
+            color: white;
+            border-color: #0d6efd;
+        }
+    </style>
+</head>
+<body>
+
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark shadow">
+    <div class="container-fluid">
+        <a class="navbar-brand d-flex align-items-center gap-2" th:href="@{/home}">
+            <img src="http://elearning.eaut.edu.vn/pluginfile.php/1/theme_klass/logo/1744700070/logo-eaut.png"
+                 alt="Logo EAUT" style="height: 30px;">
+            <span>Thư viện EAUT</span>
+        </a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNav">
+            <ul class="navbar-nav ms-auto">
+                <!-- Quản lý sách -->
+                <li class="nav-item dropdown">
+                    <a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown">Quản lý sách</a>
+                    <ul class="dropdown-menu">
+                        <li><a class="dropdown-item" th:href="@{/admin/books/add}">Thêm sách</a></li>
+                        <li><a class="dropdown-item" th:href="@{/admin/books/edit}">Cập nhật sách</a></li>
+                        <li><a class="dropdown-item" th:href="@{/admin/books/delete}">Xóa sách</a></li>
+                    </ul>
+                </li>
+                <!-- Quản lý danh mục sách -->
+                <li class="nav-item dropdown">
+                    <a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown">Quản lý danh mục</a>
+                    <ul class="dropdown-menu">
+                        <li><a class="dropdown-item" th:href="@{/admin/categories/add}">Thêm danh mục</a></li>
+                        <li><a class="dropdown-item" th:href="@{/admin/categories}">Danh sách danh mục</a></li>
+                    </ul>
+                </li>
+                <li class="nav-item"><a class="nav-link" th:href="@{/admin/user}">Quản lý người dùng</a></li>
+                <li class="nav-item"><a class="nav-link" th:href="@{/admin/statistics/status}">Tình trạng sách</a></li>
+                <li class="nav-item"><a class="nav-link" th:href="@{/admin/statistics/report}">Thống kê</a></li>
+                <li class="nav-item"><a class="nav-link disabled text-light">Xin chào, <span sec:authentication="name"></span></a></li>
+                <li class="nav-item"><a class="nav-link text-danger" th:href="@{/logout}">Đăng xuất</a></li>
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<div class="container mt-5">
+    <div class="text-center mb-4">
+        <h2>📚 Danh sách sách hiện có trong thư viện</h2>
+        <p class="lead">Nhấn vào sách để cập nhật thông tin.</p>
+    </div>
+	<form method="get" class="mb-4 d-flex justify-content-center align-items-center gap-3">
+    	<label for="categoryId" class="mb-0 fw-semibold">Lọc theo danh mục:</label>
+	    <select name="categoryId" id="categoryId" class="form-select w-auto" onchange="this.form.submit()">
+	        <option th:value="0" th:selected="${categoryId == null or categoryId == 0}">Tất cả</option>
+	        <option th:each="cat : ${categories}"
+	                th:value="${cat.id}"
+	                th:text="${cat.name}"
+	                th:selected="${categoryId != null and cat.id == categoryId}">
+	        </option>
+	    </select>
+	</form>
+    <div class="row row-cols-1 row-cols-md-3 g-4">
+        <div class="col" th:each="book : ${books}">
+            <div class="card h-100 shadow-sm" 
+                 th:onclick="'location.href=\'/admin/books/edit?editId=' + ${book.id} + '\';'">
+                <img th:src="@{${book.imagePath}}" 
+                     th:alt="${book.title}" 
+                     class="card-img-top book-img">
+                <div class="card-body">
+                    <h5 class="card-title" th:text="${book.title}"></h5>
+                    <p class="card-text">Tác giả: <span th:text="${book.author}"></span></p>
+                    <a class="btn btn-sm btn-outline-primary" th:href="@{'/admin/books/edit?editId=' + ${book.id}}">Chỉnh sửa</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div th:if="${books.empty}" class="text-center text-danger mt-3">Chưa có sách nào!</div>
+
+    <nav aria-label="Page navigation" class="mt-4">
+        <ul class="pagination justify-content-center">
+            <li class="page-item" th:classappend="${books.hasPrevious()} ? '' : 'disabled'">
+                <a class="page-link" th:href="@{'/home?page=' + ${books.number - 1}}">Trước</a>
+            </li>
+            <li class="page-item" th:each="i : ${#numbers.sequence(0, books.totalPages - 1)}"
+                th:classappend="${books.number == i} ? 'active'">
+                <a class="page-link" th:href="@{'/home?page=' + ${i}}" th:text="${i + 1}" aria-current="page"></a>
+            </li>
+            <li class="page-item" th:classappend="${books.hasNext()} ? '' : 'disabled'">
+                <a class="page-link" th:href="@{'/home?page=' + ${books.number + 1}}">Sau</a>
+            </li>
+        </ul>
+    </nav>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <title>Thêm sách</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body >
+
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark shadow">
+    <div class="container-fluid">
+        <a class="navbar-brand d-flex align-items-center gap-2" th:href="@{/home}">
+            <img src="http://elearning.eaut.edu.vn/pluginfile.php/1/theme_klass/logo/1744700070/logo-eaut.png"
+                 alt="Logo EAUT" style="height: 30px;">
+            <span>Thư viện EAUT</span>
+        </a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNav">
+            <ul class="navbar-nav ms-auto">
+                <!-- Quản lý sách -->
+                <li class="nav-item dropdown">
+                    <a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown">Quản lý sách</a>
+                    <ul class="dropdown-menu">
+                        <li><a class="dropdown-item" th:href="@{/admin/books/add}">Thêm sách</a></li>
+                        <li><a class="dropdown-item" th:href="@{/admin/books/edit}">Cập nhật sách</a></li>
+                        <li><a class="dropdown-item" th:href="@{/admin/books/delete}">Xóa sách</a></li>
+                    </ul>
+                </li>
+                <!-- Quản lý danh mục sách -->
+                <li class="nav-item dropdown">
+                    <a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown">Quản lý danh mục</a>
+                    <ul class="dropdown-menu">
+                        <li><a class="dropdown-item" th:href="@{/admin/categories/add}">Thêm danh mục</a></li>
+                        <li><a class="dropdown-item" th:href="@{/admin/categories}">Danh sách danh mục</a></li>
+                    </ul>
+                </li>
+                <li class="nav-item"><a class="nav-link" th:href="@{/admin/user}">Quản lý người dùng</a></li>
+                <li class="nav-item"><a class="nav-link" th:href="@{/admin/statistics/status}">Tình trạng sách</a></li>
+                <li class="nav-item"><a class="nav-link" th:href="@{/admin/statistics/report}">Thống kê</a></li>
+                <li class="nav-item"><a class="nav-link disabled text-light">Xin chào, <span sec:authentication="name"></span></a></li>
+                <li class="nav-item"><a class="nav-link text-danger" th:href="@{/logout}">Đăng xuất</a></li>
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8 mb-4">
+            <div class="card shadow-sm">
+                <div class="card-header bg-info text-white">
+                    🔍 Tìm kiếm sách
+                </div>
+                <div class="card-body">
+                    <form method="get" th:action="@{/admin/books/add}" class="row g-2 mb-3">
+                        <div class="col-md-6">
+                            <input type="text" name="keyword" class="form-control" placeholder="Tìm theo tên sách" th:value="${param.keyword}">
+                        </div>
+                        <div class="col-md-6">
+                            <input type="text" name="author" class="form-control" placeholder="Tìm theo tác giả" th:value="${param.author}">
+                        </div>
+                        <div class="col-12 d-grid">
+                            <button class="btn btn-primary">Tìm</button>
+                        </div>
+                    </form>
+
+                    <div th:if="${#lists.isEmpty(books)} and (${param.keyword} != null or ${param.author} != null)" 
+                         class="alert alert-warning">
+                        Không tìm thấy sách phù hợp.
+                    </div>
+
+                    <table class="table table-striped"
+                           th:if="${!#lists.isEmpty(books)} and (${param.keyword} != null or ${param.author} != null)">
+                        <thead>
+                            <tr>
+                                <th>Tên sách</th>
+                                <th>Tác giả</th>
+                                <th>Trạng thái</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="b : ${books}">
+                                <td th:text="${b.title}"></td>
+                                <td th:text="${b.author}"></td>
+                                <td th:text="${b.available} ? 'Còn' : 'Đã mượn'"></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Mục Thêm sách bên dưới -->
+    <div class="row justify-content-center">
+        <div class="col-lg-6 mb-4">
+            <div class="card shadow-sm">
+                <div class="card-header bg-success text-white">
+                    📚 Thêm sách mới
+                </div>
+                <div class="card-body">
+                    <form th:action="@{/admin/books/add}" th:object="${book}" method="post" enctype="multipart/form-data">
+                        <div class="mb-3">
+                            <label>Tên sách</label>
+                            <input type="text" th:field="*{title}" class="form-control" required>
+                        </div>
+                        <div class="mb-3">
+                            <label>Tác giả</label>
+                            <input type="text" th:field="*{author}" class="form-control" required>
+                        </div>
+                        <!-- BỔ SUNG CHỌN DANH MỤC -->
+                        <div class="mb-3">
+                            <label>Danh mục sách</label>
+                            <select th:field="*{category.id}" class="form-select" required>
+                                <option th:each="cat : ${categories}" th:value="${cat.id}" th:text="${cat.name}"></option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label>Số lượng</label>
+                            <input type="number" th:field="*{quantity}" min="1" class="form-control" required>
+                        </div>
+                        <div class="mb-3">
+                            <label>Ảnh bìa</label>
+                            <input type="file" name="image" class="form-control">
+                        </div>
+                        <button class="btn btn-success w-100">💾 Lưu sách</button>
+
+                        <div th:if="${error}" class="alert alert-danger mt-3" th:text="${error}"></div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <title>Xóa sách</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
+</head>
+<body>
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark shadow">
+    <div class="container-fluid">
+        <a class="navbar-brand d-flex align-items-center gap-2" th:href="@{/home}">
+            <img src="http://elearning.eaut.edu.vn/pluginfile.php/1/theme_klass/logo/1744700070/logo-eaut.png"
+                 alt="Logo EAUT" style="height: 30px;">
+            <span>Thư viện EAUT</span>
+        </a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNav">
+            <ul class="navbar-nav ms-auto">
+                <!-- Quản lý sách -->
+                <li class="nav-item dropdown">
+                    <a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown">Quản lý sách</a>
+                    <ul class="dropdown-menu">
+                        <li><a class="dropdown-item" th:href="@{/admin/books/add}">Thêm sách</a></li>
+                        <li><a class="dropdown-item" th:href="@{/admin/books/edit}">Cập nhật sách</a></li>
+                        <li><a class="dropdown-item" th:href="@{/admin/books/delete}">Xóa sách</a></li>
+                    </ul>
+                </li>
+                <!-- Quản lý danh mục sách -->
+                <li class="nav-item dropdown">
+                    <a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown">Quản lý danh mục</a>
+                    <ul class="dropdown-menu">
+                        <li><a class="dropdown-item" th:href="@{/admin/categories/add}">Thêm danh mục</a></li>
+                        <li><a class="dropdown-item" th:href="@{/admin/categories}">Danh sách danh mục</a></li>
+                    </ul>
+                </li>
+                <li class="nav-item"><a class="nav-link" th:href="@{/admin/user}">Quản lý người dùng</a></li>
+                <li class="nav-item"><a class="nav-link" th:href="@{/admin/statistics/status}">Tình trạng sách</a></li>
+                <li class="nav-item"><a class="nav-link" th:href="@{/admin/statistics/report}">Thống kê</a></li>
+                <li class="nav-item"><a class="nav-link disabled text-light">Xin chào, <span sec:authentication="name"></span></a></li>
+                <li class="nav-item"><a class="nav-link text-danger" th:href="@{/logout}">Đăng xuất</a></li>
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<div class="container mt-5">
+    <!-- HIỂN THỊ THÔNG BÁO LỖI -->
+    <div th:if="${errorCode == 'cannotDeleteHasBorrow' or param.errorCode == 'cannotDeleteHasBorrow'}" 
+         class="alert alert-danger text-center mb-3">
+        Không thể xóa sách vì sách đang được mượn hoặc đã được lưu vào lịch sử mượn.
+    </div>
+
+    <h3 class="mb-4">🗑️ Danh sách sách để xóa</h3>
+
+    <div class="table-responsive shadow-sm">
+	    <table class="table table-bordered table-hover align-middle text-center">
+	        <thead class="table-dark">
+	            <tr>
+	                <th>Tên sách</th>
+	                <th>Danh mục</th>
+	                <th>Tác giả</th>
+	                <th>Thao tác</th>
+	            </tr>
+	        </thead>
+	        <tbody>
+	            <tr th:each="book : ${books.content}">
+	                <td>
+	                    <span class="fw-bold text-primary" th:text="${book.title}"></span>
+	                </td>
+	                <td>
+	                    <span class="badge bg-info text-dark" th:text="${book.category != null ? book.category.name : 'Không có'}"></span>
+	                </td>
+	                <td th:text="${book.author}"></td>
+	                <td>
+	                    <a th:href="@{|/admin/books/delete/${book.id}?page=${books.number}|}"
+	                       onclick="return confirm('Bạn có chắc chắn muốn xóa sách này?');"
+	                       class="btn btn-sm btn-outline-danger">
+	                        <i class="bi bi-trash3-fill"></i> Xóa
+	                    </a>
+	                </td>
+	            </tr>
+	            <tr th:if="${books.totalElements == 0}">
+	                <td colspan="4" class="text-center text-muted">Không có sách nào.</td>
+	            </tr>
+	        </tbody>
+	    </table>
+	</div>
+
+
+    <!-- Thanh tìm kiếm -->
+	<form method="get" th:action="@{/admin/books/delete}" class="row g-3 align-items-end mt-4 mb-4 border rounded p-3 bg-light shadow-sm">
+	    <div class="col-md-4">
+	        <label for="keyword" class="form-label">🔍 Tìm theo tên sách</label>
+	        <input type="text" id="keyword" name="keyword" class="form-control" placeholder="VD: Lập trình Java" th:value="${param.keyword}">
+	    </div>
+	    <div class="col-md-4">
+	        <label for="author" class="form-label">✍️ Tìm theo tác giả</label>
+	        <input type="text" id="author" name="author" class="form-control" placeholder="VD: Nguyễn Văn A" th:value="${param.author}">
+	    </div>
+	    <div class="col-md-4">
+	        <label for="categoryId" class="form-label">📚 Lọc theo danh mục</label>
+	        <select id="categoryId" name="categoryId" class="form-select">
+	            <option value="">-- Tất cả danh mục --</option>
+	            <option th:each="cat : ${categories}" 
+	                    th:value="${cat.id}" 
+	                    th:text="${cat.name}" 
+	                    th:selected="${param.categoryId} == ${cat.id}">
+	            </option>
+	        </select>
+	    </div>
+	    <div class="col-12 text-end">
+	        <button type="submit" class="btn btn-primary me-2"><i class="bi bi-search"></i> Tìm kiếm</button>
+	        <a th:href="@{/admin/books/delete}" class="btn btn-secondary"><i class="bi bi-x-circle"></i> Đặt lại</a>
+	    </div>
+	</form>
+
+
+    <!-- Phân trang -->
+    <nav th:if="${books.totalPages > 1}" class="mt-4">
+        <ul class="pagination justify-content-center">
+            <li class="page-item" th:classappend="${books.first} ? 'disabled'">
+                <a class="page-link" th:href="@{|/admin/books/delete?page=${books.number - 1}|}">«</a>
+            </li>
+            <li class="page-item" th:each="i : ${#numbers.sequence(0, books.totalPages - 1)}"
+                th:classappend="${i == books.number} ? 'active'">
+                <a class="page-link" th:href="@{|/admin/books/delete?page=${i}|}" th:text="${i + 1}"></a>
+            </li>
+            <li class="page-item" th:classappend="${books.last} ? 'disabled'">
+                <a class="page-link" th:href="@{|/admin/books/delete?page=${books.number + 1}|}">»</a>
+            </li>
+        </ul>
+    </nav>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
